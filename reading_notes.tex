@@ -1,0 +1,974 @@
+\documentclass[11pt]{article}
+
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage{graphicx}
+
+\title{Robotics \& World Models Reading Club 08\\
+\vspace{0.5em}
+\Large Embodied Human Data as the ``Internet of Motion and Behavior''\\
+\vspace{0.5em}
+\large Detailed Technical Reading Notes
+}
+
+\author{}
+\date{May 16, 2026}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction}
+
+The central thesis across all papers:
+
+\[
+\text{Human Experience} \approx \text{Internet Data for Robotics}
+\]
+
+Modern robotics is increasingly transitioning from:
+\begin{itemize}
+    \item control-centric engineering,
+    \item task-specific policy learning,
+\end{itemize}
+
+toward:
+\begin{itemize}
+    \item foundation behavior models,
+    \item latent action representations,
+    \item internet-scale human behavior pretraining,
+    \item world-model-based planning,
+    \item cross-embodiment transfer.
+\end{itemize}
+
+The key challenge:
+\begin{quote}
+Humans and robots have fundamentally different embodiments.
+\end{quote}
+
+Therefore:
+\begin{itemize}
+    \item raw action transfer fails,
+    \item latent semantic alignment becomes critical.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Core Concepts}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Embodiment Mismatch}
+
+Human embodiment:
+\begin{itemize}
+    \item compliant muscles,
+    \item dexterous fingers,
+    \item tactile sensing,
+    \item adaptive locomotion.
+\end{itemize}
+
+Robot embodiment:
+\begin{itemize}
+    \item rigid joints,
+    \item limited grippers,
+    \item constrained actuation,
+    \item embodiment-specific kinematics.
+\end{itemize}
+
+Traditional imitation assumes:
+\[
+a_r \approx a_h
+\]
+
+where:
+\begin{itemize}
+    \item $a_r$ = robot action,
+    \item $a_h$ = human action.
+\end{itemize}
+
+But this assumption breaks under:
+\begin{itemize}
+    \item differing morphology,
+    \item varying DoFs,
+    \item contact dynamics mismatch.
+\end{itemize}
+
+Modern embodied AI instead attempts:
+\[
+z_r \approx z_h
+\]
+
+where:
+\begin{itemize}
+    \item $z_r$ = robot latent action,
+    \item $z_h$ = human latent action.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Motion Slots}
+
+Analogy:
+\[
+\text{Language Tokens} \leftrightarrow \text{Motion Tokens}
+\]
+
+Potential motion primitives:
+\begin{itemize}
+    \item reach,
+    \item grasp,
+    \item stabilize,
+    \item insert,
+    \item pour,
+    \item reposition.
+\end{itemize}
+
+Rather than learning:
+\[
+\pi(a_t | s_t)
+\]
+
+directly in continuous motor space,
+
+future robotics systems may instead learn:
+\[
+\pi(z_t | h_t)
+\]
+
+where:
+\begin{itemize}
+    \item $z_t$ is a latent semantic motion token,
+    \item $h_t$ is trajectory history.
+\end{itemize}
+
+This parallels autoregressive language modeling:
+\[
+P(x_t | x_{<t})
+\]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Paper 1 -- Learning Dexterous Manipulation from Egocentric Human Videos}
+
+\textbf{Paper:}
+\url{https://arxiv.org/abs/2410.24221}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Core Problem}
+
+Robot imitation learning traditionally depends on:
+\begin{itemize}
+    \item teleoperation trajectories,
+    \item expensive robot data collection,
+    \item action-labeled demonstrations.
+\end{itemize}
+
+This paper asks:
+\begin{quote}
+Can robot policies be learned from unlabeled egocentric human videos?
+\end{quote}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Core Pipeline}
+
+Pipeline:
+\begin{enumerate}
+    \item Egocentric video observation.
+    \item Latent action inference.
+    \item Human-robot temporal alignment.
+    \item Robot policy learning.
+\end{enumerate}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Latent Action Inference}
+
+Assume:
+\[
+o_t \rightarrow o_{t+1}
+\]
+
+contains implicit action information.
+
+Learn latent actions:
+\[
+z_t = E(o_t, o_{t+1})
+\]
+
+where:
+\begin{itemize}
+    \item $E$ is latent action encoder,
+    \item $z_t$ represents inferred manipulation intent.
+\end{itemize}
+
+Optimization objective:
+\[
+\mathcal{L}_{\text{dyn}}
+=
+\|D(o_t, z_t) - o_{t+1}\|_2^2
+\]
+
+where:
+\begin{itemize}
+    \item $D$ is learned dynamics predictor.
+\end{itemize}
+
+Interpretation:
+\begin{quote}
+The latent action should explain the observed state transition.
+\end{quote}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Temporal Alignment}
+
+Humans and robots differ in:
+\begin{itemize}
+    \item execution speed,
+    \item morphology,
+    \item trajectory timing.
+\end{itemize}
+
+Temporal alignment objective:
+\[
+\mathcal{L}_{\text{align}}
+=
+\sum_{i,j}
+A_{ij}
+\|z_i^h - z_j^r\|_2^2
+\]
+
+where:
+\begin{itemize}
+    \item $A_{ij}$ = soft alignment matrix,
+    \item $z_i^h$ = human latent action,
+    \item $z_j^r$ = robot latent action.
+\end{itemize}
+
+Potential alignment methods:
+\begin{itemize}
+    \item Dynamic Time Warping (DTW),
+    \item contrastive alignment,
+    \item attention-based correspondence.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Policy Learning}
+
+Robot policy:
+\[
+\pi_\theta(a_t^r | s_t^r, z_t)
+\]
+
+Conditioned on:
+\begin{itemize}
+    \item robot state,
+    \item inferred human latent action.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Key Insight}
+
+The paper reframes imitation learning as:
+\begin{quote}
+latent intent inference rather than direct action copying.
+\end{quote}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Limitations}
+
+Egocentric video lacks:
+\begin{itemize}
+    \item force supervision,
+    \item tactile signals,
+    \item contact constraints.
+\end{itemize}
+
+Thus:
+\begin{itemize}
+    \item precise dexterous transfer remains difficult.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Paper 2 -- Scaling Robot Learning with Human Behavior Priors}
+
+\textbf{Paper:}
+\url{https://arxiv.org/abs/2509.19626}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Core Idea}
+
+Pretrain robot policies on:
+\begin{itemize}
+    \item large-scale human behavior datasets.
+\end{itemize}
+
+Then finetune:
+\[
+\pi_\theta \rightarrow \pi_{\theta'}
+\]
+
+for downstream robotic tasks.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Transformer Policy Modeling}
+
+Behavior sequence:
+\[
+\tau = (o_1, a_1, o_2, a_2, \dots)
+\]
+
+Autoregressive objective:
+\[
+P(a_t | o_{\le t}, a_{<t})
+\]
+
+Transformer loss:
+\[
+\mathcal{L}_{\text{BC}}
+=
+-\sum_t
+\log P_\theta(a_t | h_t)
+\]
+
+where:
+\[
+h_t = (o_{\le t}, a_{<t})
+\]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Behavior Priors}
+
+Behavior priors encode:
+\begin{itemize}
+    \item affordances,
+    \item manipulation ordering,
+    \item temporal regularities,
+    \item causal interaction structure.
+\end{itemize}
+
+Examples:
+\begin{itemize}
+    \item stabilize before pouring,
+    \item grasp before lifting,
+    \item orient before insertion.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Pretraining + Finetuning Paradigm}
+
+Pretraining:
+\[
+\theta^*
+=
+\arg\min_\theta
+\mathcal{L}_{\text{human}}
+\]
+
+Finetuning:
+\[
+\theta'
+=
+\arg\min_\theta
+\mathcal{L}_{\text{robot}}
+\]
+
+Goal:
+\[
+N_{\text{robot demos}} \downarrow
+\]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Key Hypothesis}
+
+Human behavior captures:
+\begin{itemize}
+    \item physical regularities,
+    \item interaction semantics,
+    \item object affordances.
+\end{itemize}
+
+These representations transfer to robotics.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Main Limitation}
+
+Human semantic priors may not map cleanly to:
+\begin{itemize}
+    \item low-level control,
+    \item contact-rich manipulation,
+    \item robot dynamics.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Paper 3 -- Cross-Embodiment Policy Learning via Representation Alignment}
+
+\textbf{Paper:}
+\url{https://arxiv.org/abs/2509.04443v1}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Core Problem}
+
+Embodiment mismatch:
+\[
+\mathcal{A}_h \neq \mathcal{A}_r
+\]
+
+where:
+\begin{itemize}
+    \item $\mathcal{A}_h$ = human action space,
+    \item $\mathcal{A}_r$ = robot action space.
+\end{itemize}
+
+Direct imitation fails.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Core Idea}
+
+Learn embodiment-invariant latent actions:
+\[
+z_h = E_h(a_h)
+\]
+\[
+z_r = E_r(a_r)
+\]
+
+Alignment objective:
+\[
+z_h \approx z_r
+\]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Contrastive Objective}
+
+Positive pairs:
+\[
+(z_h^+, z_r^+)
+\]
+
+Negative pairs:
+\[
+(z_h^+, z_r^-)
+\]
+
+InfoNCE-style loss:
+\[
+\mathcal{L}_{\text{NCE}}
+=
+-\log
+\frac{
+\exp(\text{sim}(z_h, z_r^+)/\tau)
+}{
+\sum_j
+\exp(\text{sim}(z_h, z_r^j)/\tau)
+}
+\]
+
+where:
+\begin{itemize}
+    \item $\tau$ = temperature,
+    \item sim() = cosine similarity.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Cycle Consistency}
+
+Human $\rightarrow$ latent $\rightarrow$ robot $\rightarrow$ latent $\rightarrow$ human.
+
+Cycle loss:
+\[
+\mathcal{L}_{\text{cycle}}
+=
+\|a_h - G_h(E_r(G_r(E_h(a_h))))\|_2^2
+\]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Key Insight}
+
+The bottleneck is:
+\begin{quote}
+semantic action representation,
+not visual perception.
+\end{quote}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Main Contribution}
+
+Reframes transfer learning around:
+\begin{itemize}
+    \item latent behavior alignment.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Paper 4 -- Human-Robot Co-Design for Scalable Data Collection}
+
+\textbf{Paper:}
+\url{https://arxiv.org/abs/2512.22414}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Core Problem}
+
+Current teleoperation pipelines:
+\begin{itemize}
+    \item expensive,
+    \item low-throughput,
+    \item difficult to scale.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Core Idea}
+
+Jointly optimize:
+\[
+(\text{robot}, \text{interface}, \text{data pipeline}, \text{policy})
+\]
+
+instead of:
+\[
+\text{policy only}
+\]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Optimization Objective}
+
+Potential objective:
+\[
+\max
+\frac{
+\text{Policy Performance}
+}{
+\text{Human Demonstration Cost}
+}
+\]
+
+or:
+\[
+\max
+\text{Data Efficiency}
+\]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Human-Centered Teleoperation}
+
+Key variables:
+\begin{itemize}
+    \item interface latency,
+    \item demonstration ergonomics,
+    \item embodiment compatibility,
+    \item operator fatigue,
+    \item motion naturalness.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Main Insight}
+
+The scaling bottleneck is:
+\begin{quote}
+the data pipeline itself.
+\end{quote}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Paper 5 -- World Models from Human Experience}
+
+\textbf{Paper:}
+\url{https://arxiv.org/abs/2602.16710}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Core Idea}
+
+Learn predictive latent dynamics from:
+\begin{itemize}
+    \item human interaction trajectories.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{World Model Formulation}
+
+Latent dynamics:
+\[
+z_{t+1}
+=
+f_\theta(z_t, a_t)
+\]
+
+Observation decoder:
+\[
+o_t = D(z_t)
+\]
+
+Reward predictor:
+\[
+r_t = R(z_t, a_t)
+\]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Training Objective}
+
+Dynamics reconstruction:
+\[
+\mathcal{L}_{\text{dyn}}
+=
+\|D(f(z_t,a_t)) - o_{t+1}\|_2^2
+\]
+
+Latent consistency:
+\[
+\mathcal{L}_{\text{latent}}
+=
+\|z_{t+1} - \hat{z}_{t+1}\|_2^2
+\]
+
+Total loss:
+\[
+\mathcal{L}
+=
+\mathcal{L}_{\text{dyn}}
++
+\lambda
+\mathcal{L}_{\text{latent}}
+\]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Planning via Imagination}
+
+Simulated rollout:
+\[
+z_t
+\rightarrow
+z_{t+1}
+\rightarrow
+z_{t+2}
+\rightarrow \cdots
+\]
+
+Planning objective:
+\[
+a_{1:H}^*
+=
+\arg\max
+\sum_{t=1}^H r_t
+\]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Connection to Modern AI}
+
+Related to:
+\begin{itemize}
+    \item Dreamer,
+    \item MuZero,
+    \item latent planning,
+    \item action-conditioned diffusion,
+    \item generative video models.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Key Limitation}
+
+Human experience does not directly model:
+\begin{itemize}
+    \item robot dynamics,
+    \item actuator constraints,
+    \item force interactions.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Paper 6 -- Ego-Exo Transfer}
+
+\textbf{Paper:}
+\url{https://arxiv.org/abs/2505.21864}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Core Problem}
+
+Egocentric and exocentric observations follow different distributions:
+\[
+p(v_{\text{ego}})
+\neq
+p(v_{\text{exo}})
+\]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Core Objective}
+
+Learn viewpoint-invariant embeddings:
+\[
+f(v_{\text{ego}})
+\approx
+f(v_{\text{exo}})
+\]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Contrastive Alignment}
+
+Positive pair:
+\[
+(v_{\text{ego}}, v_{\text{exo}})
+\]
+
+Loss:
+\[
+\mathcal{L}_{\text{view}}
+=
+-\log
+\frac{
+\exp(\text{sim}(z_e,z_x))
+}{
+\sum_j
+\exp(\text{sim}(z_e,z_j))
+}
+\]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Why Ego + Exo Helps}
+
+Egocentric:
+\begin{itemize}
+    \item strong manipulation cues,
+    \item intention signals.
+\end{itemize}
+
+Exocentric:
+\begin{itemize}
+    \item global scene context,
+    \item scalable internet supervision.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Main Contribution}
+
+Enables robotics learning from:
+\begin{itemize}
+    \item YouTube,
+    \item wearable cameras,
+    \item large-scale internet video.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Paper 7 -- Internet-Scale Human Motion Pretraining for Robotics}
+
+\textbf{Paper:}
+\url{https://arxiv.org/abs/2604.07607}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Core Question}
+
+Can robotics exhibit scaling laws similar to LLMs?
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Scaling Law Hypothesis}
+
+Potential scaling relation:
+\[
+\mathcal{L}(N)
+=
+A N^{-\alpha} + B
+\]
+
+where:
+\begin{itemize}
+    \item $N$ = dataset size,
+    \item $\alpha$ = scaling exponent.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Motion Tokenization}
+
+Continuous motion:
+\[
+a_{1:T}
+\]
+
+may be discretized into:
+\[
+z_{1:T}
+\]
+
+using:
+\begin{itemize}
+    \item VQ-VAE,
+    \item latent quantization,
+    \item hierarchical skill discovery.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Sequence Modeling}
+
+Autoregressive objective:
+\[
+P(z_t | z_{<t})
+\]
+
+similar to language modeling.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Key Open Question}
+
+Unlike language:
+\begin{itemize}
+    \item robotics involves embodiment,
+    \item physics,
+    \item contact dynamics,
+    \item real-world constraints.
+\end{itemize}
+
+Thus:
+\begin{quote}
+scaling laws may not transfer cleanly.
+\end{quote}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Paper 8 -- Learning Generalist Robot Policies from Human Demonstrations}
+
+\textbf{Paper:}
+\url{https://arxiv.org/abs/2602.06949}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Core Idea}
+
+Train:
+\[
+\pi_\theta(a_t | h_t)
+\]
+
+across:
+\begin{itemize}
+    \item many tasks,
+    \item many environments,
+    \item many demonstrations.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Sequence Modeling Formulation}
+
+History:
+\[
+h_t
+=
+(o_{\le t}, a_{<t}, g)
+\]
+
+where:
+\begin{itemize}
+    \item $g$ = task goal.
+\end{itemize}
+
+Policy:
+\[
+P(a_t | h_t)
+\]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Multitask Learning}
+
+Dataset:
+\[
+\mathcal{D}
+=
+\{
+\tau_1,\tau_2,\dots,\tau_n
+\}
+\]
+
+where trajectories span:
+\begin{itemize}
+    \item grasping,
+    \item stacking,
+    \item opening,
+    \item navigation,
+    \item manipulation.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Generalization Objective}
+
+Goal:
+\[
+\pi_\theta
+\rightarrow
+\text{generalist behavior model}
+\]
+
+rather than:
+\[
+\pi_i
+=
+\text{task-specific policy}
+\]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Main Challenge}
+
+Distribution shift:
+\[
+p_{\text{train}}(s,a)
+\neq
+p_{\text{test}}(s,a)
+\]
+
+remains difficult.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Cross-Paper Synthesis}
+
+Shared themes:
+\begin{itemize}
+    \item latent action spaces,
+    \item embodiment transfer,
+    \item scalable human supervision,
+    \item world models,
+    \item foundation behavior models,
+    \item internet-scale pretraining.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Emerging Paradigm}
+
+The field increasingly believes:
+
+\[
+\text{Embodied Intelligence}
+=
+\text{Scaling}
++
+\text{Latent Action Abstractions}
++
+\text{World Models}
+\]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Most Important Open Problem}
+
+Robotics still lacks:
+\begin{itemize}
+    \item a universal motion tokenization scheme,
+    \item embodiment-invariant action abstractions,
+    \item scalable behavior semantics.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Final Reflection}
+
+The current moment in robotics resembles:
+\begin{itemize}
+    \item pre-GPT NLP,
+    \item pre-ImageNet computer vision.
+\end{itemize}
+
+The field has:
+\begin{itemize}
+    \item increasing scale,
+    \item increasing compute,
+    \item increasing data availability,
+\end{itemize}
+
+but still lacks:
+\begin{quote}
+the equivalent of language tokenization for embodied intelligence.
+\end{quote}
+
+Motion slots, latent actions, and behavior primitives may become:
+\begin{quote}
+the foundational abstraction enabling GPT-scale robotics systems.
+\end{quote}
+
+\end{document}

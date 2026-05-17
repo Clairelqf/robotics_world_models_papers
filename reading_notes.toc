@@ -1,0 +1,61 @@
+\contentsline {section}{\numberline {1}Introduction}{3}{section.1}%
+\contentsline {section}{\numberline {2}Core Concepts}{3}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Embodiment Mismatch}{3}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Motion Slots}{4}{subsection.2.2}%
+\contentsline {section}{\numberline {3}Paper 1 -- Learning Dexterous Manipulation from Egocentric Human Videos}{5}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Core Problem}{5}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Core Pipeline}{5}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Latent Action Inference}{5}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}Temporal Alignment}{6}{subsection.3.4}%
+\contentsline {subsection}{\numberline {3.5}Policy Learning}{6}{subsection.3.5}%
+\contentsline {subsection}{\numberline {3.6}Key Insight}{6}{subsection.3.6}%
+\contentsline {subsection}{\numberline {3.7}Limitations}{6}{subsection.3.7}%
+\contentsline {section}{\numberline {4}Paper 2 -- Scaling Robot Learning with Human Behavior Priors}{7}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Core Idea}{7}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Transformer Policy Modeling}{7}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Behavior Priors}{7}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}Pretraining + Finetuning Paradigm}{7}{subsection.4.4}%
+\contentsline {subsection}{\numberline {4.5}Key Hypothesis}{8}{subsection.4.5}%
+\contentsline {subsection}{\numberline {4.6}Main Limitation}{8}{subsection.4.6}%
+\contentsline {section}{\numberline {5}Paper 3 -- Cross-Embodiment Policy Learning via Representation Alignment}{8}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Core Problem}{8}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Core Idea}{8}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Contrastive Objective}{9}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}Cycle Consistency}{9}{subsection.5.4}%
+\contentsline {subsection}{\numberline {5.5}Key Insight}{9}{subsection.5.5}%
+\contentsline {subsection}{\numberline {5.6}Main Contribution}{9}{subsection.5.6}%
+\contentsline {section}{\numberline {6}Paper 4 -- Human-Robot Co-Design for Scalable Data Collection}{9}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Core Problem}{9}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Core Idea}{9}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Optimization Objective}{10}{subsection.6.3}%
+\contentsline {subsection}{\numberline {6.4}Human-Centered Teleoperation}{10}{subsection.6.4}%
+\contentsline {subsection}{\numberline {6.5}Main Insight}{10}{subsection.6.5}%
+\contentsline {section}{\numberline {7}Paper 5 -- World Models from Human Experience}{10}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Core Idea}{10}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}World Model Formulation}{10}{subsection.7.2}%
+\contentsline {subsection}{\numberline {7.3}Training Objective}{10}{subsection.7.3}%
+\contentsline {subsection}{\numberline {7.4}Planning via Imagination}{11}{subsection.7.4}%
+\contentsline {subsection}{\numberline {7.5}Connection to Modern AI}{11}{subsection.7.5}%
+\contentsline {subsection}{\numberline {7.6}Key Limitation}{11}{subsection.7.6}%
+\contentsline {section}{\numberline {8}Paper 6 -- Ego-Exo Transfer}{11}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Core Problem}{11}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Core Objective}{11}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}Contrastive Alignment}{11}{subsection.8.3}%
+\contentsline {subsection}{\numberline {8.4}Why Ego + Exo Helps}{12}{subsection.8.4}%
+\contentsline {subsection}{\numberline {8.5}Main Contribution}{12}{subsection.8.5}%
+\contentsline {section}{\numberline {9}Paper 7 -- Internet-Scale Human Motion Pretraining for Robotics}{12}{section.9}%
+\contentsline {subsection}{\numberline {9.1}Core Question}{12}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}Scaling Law Hypothesis}{12}{subsection.9.2}%
+\contentsline {subsection}{\numberline {9.3}Motion Tokenization}{12}{subsection.9.3}%
+\contentsline {subsection}{\numberline {9.4}Sequence Modeling}{13}{subsection.9.4}%
+\contentsline {subsection}{\numberline {9.5}Key Open Question}{13}{subsection.9.5}%
+\contentsline {section}{\numberline {10}Paper 8 -- Learning Generalist Robot Policies from Human Demonstrations}{13}{section.10}%
+\contentsline {subsection}{\numberline {10.1}Core Idea}{13}{subsection.10.1}%
+\contentsline {subsection}{\numberline {10.2}Sequence Modeling Formulation}{13}{subsection.10.2}%
+\contentsline {subsection}{\numberline {10.3}Multitask Learning}{14}{subsection.10.3}%
+\contentsline {subsection}{\numberline {10.4}Generalization Objective}{14}{subsection.10.4}%
+\contentsline {subsection}{\numberline {10.5}Main Challenge}{14}{subsection.10.5}%
+\contentsline {section}{\numberline {11}Cross-Paper Synthesis}{14}{section.11}%
+\contentsline {subsection}{\numberline {11.1}Emerging Paradigm}{14}{subsection.11.1}%
+\contentsline {subsection}{\numberline {11.2}Most Important Open Problem}{15}{subsection.11.2}%
+\contentsline {section}{\numberline {12}Final Reflection}{15}{section.12}%
